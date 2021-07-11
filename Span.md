@@ -18,7 +18,7 @@ Span一般存储在链表中（大对象则存在set中），因此是一个链�
 从上面的代码可以看到Span有三种状态：
 - IN_USE：空间被分配或者在Central Freelist中
 - IN_NORMAL：空闲Span但没有被标记MADV_FREE
-- IN_RETURNED： 空间Span但已经被标记MADV_FREE（如果内存紧缺，内核会优先Swap掉这部分空间。
+- IN_RETURNED： 空间Span但已经被标记MADV_FREE（如果内存紧缺，内核会优先Swap掉这部分空间。可以看[这里](https://blog.csdn.net/weixin_36145588/article/details/79656471)的解释）
 
-具体这三种状态如何转换请看PageHeap
+具体Span的分配和回收以及这三种状态如何转换请看PageHeap
 
