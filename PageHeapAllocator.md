@@ -1,4 +1,3 @@
-# PageHeapAllocator
 PageHeapAllocator，实际上是用FixedAllocator来称呼更适合，它用于分配存储一些Meta信息的内存对象，比如PageMap，Span的Meta信息。结构如下：
 [![W9YY1e.png](https://z3.ax1x.com/2021/07/11/W9YY1e.png)](https://imgtu.com/i/W9YY1e)
 Free list是一个单链表，用于存储回收后的对象，并且用 对象的空间直接存储下一个内存空间的指针。（头插法）
