@@ -1,0 +1,1 @@
+PageHeap是一个管理Span的类，用于从用户和Central FreeList中分配和回收Span。大对象和中对象的分配和回收都是PageHeap处理的。
