@@ -24,4 +24,4 @@ freelist一开始的最大长度会设为1，然后通过慢启动慢慢增长�
 当freelist小于SizeClass一次移动的数目，则每次无论分配还是回收小对象都会慢启动，最大长度+1
 ### 空闲对象回收
 - 若freelist大于最大长度则该freelist进行空闲对象回收：向该freelist回收一个批量的小对象。
-= 若该ThreadCache的空闲大小大于max_size，则会对所有freelist回收(上次回收到现在的最小长度/2)的小对象。
+- 若该ThreadCache的空闲大小大于max_size，则会对所有freelist回收(上次回收到现在的最小长度/2)的小对象。
