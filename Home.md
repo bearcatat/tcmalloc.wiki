@@ -17,5 +17,10 @@ TCMalloc将不同空间大小的内存分配分为三种：
 中对象和大对象的大小是按Page对齐的，因此，中对象分配和大对象分配都是由PageHeap执行。两者分配过程都是相似的，只不过中对象储存在链表中，而大对象储存在set中。
 在多线程操作中，每次分配都需要对PageHeap进行加锁，实际的效率和malloc相似。
 ## 小对象分配
+TCMalloc将小对象的大小实际分成了86类，被称为SizeClass。这部分内容具体请看[SizeClass](https://github.com/bearcatat/tcmalloc/wiki/SizeClass)。
+
 小对象是通过[ThreadCache](https://github.com/bearcatat/tcmalloc/wiki/ThreadCache)直接分配的。每个线程都有自己的ThreadCache，可以做到小对象直接分配，不用加锁。
+
 那么ThreadCache是如何得到小对象呢？ThreadCache是通过CentralFreeList获得小对象的。CentralFreeList每个程序只有一个，所有ThreadCache共享。CentralFreeList负责通过PageHeap获得Span然后将Span分成小对象。很明显，CentralFreeList从PageHeap申请和归还Span以及向ThreadCache分配和回收小对象时都需要加锁。为了分摊这部分时间，ThreadCache都是批量向CentralFreeList申请和归还小对象的。具体请看[CentralFreeList](https://github.com/bearcatat/tcmalloc/wiki/CentralFreeList)和[ThreadCache](https://github.com/bearcatat/tcmalloc/wiki/ThreadCache)。
+
+小对象分配的效率时明显高于malloc的，因为在大部分情况下，不需要在堆区搜索空闲块和多线程不需要加锁，只需要检查对应的freelist就行。
