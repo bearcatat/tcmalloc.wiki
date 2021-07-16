@@ -9,3 +9,13 @@ TCMalloc将虚拟内存分成一页页（Page）来管理，向系统申请和�
 # Span
 Span为n个连续的Page。TCMalloc向系统申请到Page后，就会直接包装成Span。Span是通过PageHeap来管理的，具体可以看相应的[Wiki Page](https://github.com/bearcatat/tcmalloc/wiki/PageHeap)。Span可以分裂成小Span，也可以合并成一个大Span，比如4个页的Span可以分成两个2个页的Span。
 # 对象
+TCMalloc将不同空间大小的内存分配分为三种：
+- 小对象分配[8B,256KB]
+- 中对象分配(256KB,1MB)
+- 大对象分配[1MB,)
+## 中对象和大对象分配
+中对象和大对象的大小是按Page对齐的，因此，中对象分配和大对象分配都是由PageHeap执行。两者分配过程都是相似的，只不过中对象储存在链表中，而大对象储存在set中。
+在多线程操作中，每次分配都需要对PageHeap进行加锁，实际的效率和malloc相似。
+## 小对象分配
+小对象是通过[ThreadCache](https://github.com/bearcatat/tcmalloc/wiki/ThreadCache)直接分配的。每个线程都有自己的ThreadCache，可以做到小对象直接分配，不用加锁。
+那么ThreadCache是如何得到小对象呢？ThreadCache是通过CentralFreeList获得小对象的。CentralFreeList每个程序只有一个，所有ThreadCache共享。CentralFreeList负责通过PageHeap获得Span然后将Span分成小对象。很明显，CentralFreeList从PageHeap申请和归还Span以及向ThreadCache分配和回收小对象时都需要加锁。为了分摊这部分时间，ThreadCache都是批量向CentralFreeList申请和归还小对象的。具体请看[CentralFreeList](https://github.com/bearcatat/tcmalloc/wiki/CentralFreeList)和[ThreadCache](https://github.com/bearcatat/tcmalloc/wiki/ThreadCache)。
