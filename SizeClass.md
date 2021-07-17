@@ -1,5 +1,5 @@
 为了加快分配速度和回收速度，TCmalloc采取了批量分配和批量回收的方式。
-SizeClass实际上时TCmalloc对小对象大小的一种分类，并且规定了该SizeClass分配时所需Span数量，批量回收时的对象数量。
+SizeClass实际上时TCmalloc对小对象大小的一种分类，并且规定了CentralFreeList向ThreadHeap申请的Span数量和CentralFreeList和ThreadCache之间批量移动时的对象数量。这么做的好处是确定Span的数量可以控制内存碎片的量在1\8以下，以及确定批量移动的数量是分摊ThreadCache向CentralFreeList移动小对象的时间。
 
 TCmalloc对小对象的大小分成了85类（不包括大小为0的），最小的为8B，最大的为256KB。
 
